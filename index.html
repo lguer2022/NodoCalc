@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora Salarios Nodocentes UBA</title>
+<style>
+  :root {
+    --azul: #1a4731;
+    --azul-claro: #2d8653;
+    --azul-suave: #f0fdf4;
+    --verde: #16a34a;
+    --rojo: #dc2626;
+    --naranja: #ea580c;
+    --amarillo: #d97706;
+    --gris: #f8fafc;
+    --borde: #d1fae5;
+    --texto: #1e293b;
+    --texto-suave: #64748b;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: #f1f5f9;
+    color: var(--texto);
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--azul);
+    color: white;
+    padding: 1.25rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+
+  header .logo { font-size: 1.3rem; font-weight: 800; letter-spacing: -0.3px; }
+  header .subtitulo { font-size: 0.8rem; opacity: 0.7; margin-top: 1px; }
+  header .subtitulo-titulo { font-size: 0.9rem; opacity: 0.9; margin-top: 1px; font-weight: 500; }
+
+  .header-right { margin-left: auto; display: flex; align-items: center; gap: 0.75rem; }
+
+  .badge-grilla {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 20px;
+    padding: 0.3rem 0.8rem;
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+
+  .btn-grilla-header {
+    background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.4);
+    color: white;
+    border-radius: 8px;
+    padding: 0.35rem 0.85rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+    white-space: nowrap;
+  }
+
+  .btn-grilla-header:hover { background: rgba(255,255,255,0.3); }
+
+  .contenedor {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 1.5rem 1rem;
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  @media (max-width: 760px) {
+    .contenedor { grid-template-columns: 1fr; }
+    header { flex-wrap: wrap; }
+    .header-right { margin-left: 0; flex-wrap: wrap; }
+  }
+
+  .card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    overflow: hidden;
+  }
+
+  .card-titulo {
+    background: var(--azul);
+    color: white;
+    padding: 0.85rem 1.25rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .card-body { padding: 1.25rem; }
+
+  .campo { margin-bottom: 1rem; }
+
+  label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--texto-suave);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    margin-bottom: 0.35rem;
+  }
+
+  input[type="number"], input[type="text"], select {
+    width: 100%;
+    padding: 0.6rem 0.85rem;
+    border: 1.5px solid var(--borde);
+    border-radius: 8px;
+    font-size: 0.95rem;
+    color: var(--texto);
+    background: white;
+    transition: border-color 0.2s;
+    appearance: none;
+  }
+
+  input[type="number"]:focus, input[type="text"]:focus, select:focus {
+    outline: none;
+    border-color: var(--azul-claro);
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+  }
+
+  .radio-grupo { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .radio-btn { flex: 1; min-width: 60px; }
+  .radio-btn input { display: none; }
+
+  .radio-btn label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.55rem 0.5rem;
+    border: 1.5px solid var(--borde);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--texto-suave);
+    transition: all 0.15s;
+    text-align: center;
+  }
+
+  .radio-btn input:checked + label { background: var(--azul-claro); border-color: var(--azul-claro); color: white; }
+  .radio-btn label:hover { border-color: var(--azul-claro); color: var(--azul-claro); }
+  .radio-btn input:checked + label:hover { color: white; }
+
+  .seccion-titulo {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--azul);
+    border-bottom: 2px solid var(--naranja);
+    padding-bottom: 0.4rem;
+    margin-bottom: 0.85rem;
+    margin-top: 1.1rem;
+  }
+
+  .seccion-titulo:first-child { margin-top: 0; }
+
+  .check-item { display: flex; align-items: center; gap: 0.6rem; padding: 0.45rem 0; }
+
+  .check-item input[type="checkbox"] {
+    width: 18px; height: 18px; cursor: pointer; accent-color: var(--azul-claro);
+  }
+
+  .check-item span { font-size: 0.9rem; cursor: pointer; }
+
+  .btn-calcular {
+    width: 100%;
+    padding: 0.85rem;
+    background: var(--azul-claro);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 1rem;
+    transition: background 0.2s;
+  }
+
+  .btn-calcular:hover { background: #1d4ed8; }
+
+  .tooltip-info { font-size: 0.75rem; color: var(--texto-suave); margin-top: 0.25rem; }
+
+  .config-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.8rem;
+    color: var(--azul-claro);
+    cursor: pointer;
+    margin-top: 0.5rem;
+    user-select: none;
+  }
+
+  .config-panel { display: none; margin-top: 0.75rem; padding: 1rem; background: var(--gris); border-radius: 8px; border: 1px solid var(--borde); }
+  .config-panel.visible { display: block; }
+
+  .config-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem 1rem; }
+  .config-campo label { font-size: 0.75rem; }
+  .config-campo input { padding: 0.4rem 0.6rem; font-size: 0.85rem; }
+
+  /* Resultados */
+  .resultado-panel { position: sticky; top: 1rem; }
+
+  .resultado-seccion { margin-bottom: 0.25rem; }
+
+  .resultado-header {
+    background: var(--azul-suave);
+    padding: 0.5rem 1rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--azul);
+  }
+
+  .resultado-fila {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.45rem 1rem;
+    font-size: 0.88rem;
+    border-bottom: 1px solid #f1f5f9;
+    gap: 0.5rem;
+  }
+
+  .resultado-fila:last-child { border-bottom: none; }
+  .resultado-fila .concepto { color: var(--texto); flex: 1; }
+  .resultado-fila .monto { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .resultado-fila .monto.positivo { color: var(--verde); }
+  .resultado-fila .monto.negativo { color: var(--rojo); }
+
+  .resultado-subtotal {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.55rem 1rem;
+    background: #f0fdf4;
+    font-size: 0.85rem;
+    font-weight: 700;
+    border-top: 2px solid var(--naranja);
+  }
+
+  .resultado-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.25rem;
+    background: var(--naranja);
+    color: white;
+  }
+
+  .resultado-total .label { font-size: 0.9rem; font-weight: 600; }
+  .resultado-total .monto { font-size: 1.4rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+  .resultado-vacio { padding: 3rem 1.5rem; text-align: center; color: var(--texto-suave); font-size: 0.95rem; }
+  .resultado-vacio .icono { font-size: 3rem; margin-bottom: 0.75rem; opacity: 0.4; }
+
+  /* ===== MODAL GRILLA ===== */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 1000;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 1.5rem 1rem;
+    overflow-y: auto;
+  }
+
+  .modal-overlay.visible { display: flex; }
+
+  .modal {
+    background: white;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 680px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    overflow: hidden;
+    animation: slideIn 0.2s ease;
+  }
+
+  @keyframes slideIn { from { transform: translateY(-20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+  .modal-header {
+    background: var(--azul);
+    color: white;
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .modal-header h2 { font-size: 1rem; font-weight: 700; }
+
+  .modal-close {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 1.4rem;
+    cursor: pointer;
+    padding: 0 0.25rem;
+    opacity: 0.8;
+    line-height: 1;
+  }
+
+  .modal-close:hover { opacity: 1; }
+
+  .modal-tabs {
+    display: flex;
+    border-bottom: 2px solid var(--borde);
+  }
+
+  .modal-tab {
+    padding: 0.75rem 1.25rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--texto-suave);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.15s;
+    user-select: none;
+  }
+
+  .modal-tab.activo { color: var(--azul-claro); border-bottom-color: var(--azul-claro); }
+  .modal-tab:hover:not(.activo) { color: var(--texto); }
+
+  .modal-body { padding: 1.25rem; max-height: 70vh; overflow-y: auto; }
+
+  .tab-panel { display: none; }
+  .tab-panel.activo { display: block; }
+
+  .grilla-tabla {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+    margin-bottom: 1rem;
+  }
+
+  .grilla-tabla th {
+    background: var(--azul-suave);
+    color: var(--azul);
+    padding: 0.45rem 0.6rem;
+    text-align: center;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .grilla-tabla td {
+    padding: 0.3rem 0.5rem;
+    border-bottom: 1px solid var(--borde);
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  .grilla-tabla td:first-child { font-weight: 600; color: var(--azul); text-align: left; }
+
+  .grilla-tabla input[type="number"] {
+    padding: 0.3rem 0.5rem;
+    font-size: 0.85rem;
+    text-align: right;
+    border-radius: 6px;
+  }
+
+  .grilla-section-title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--texto-suave);
+    margin: 1.25rem 0 0.5rem;
+  }
+
+  .grilla-section-title:first-child { margin-top: 0; }
+
+  .modal-footer {
+    padding: 1rem 1.25rem;
+    border-top: 1px solid var(--borde);
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .nombre-nueva-grilla {
+    flex: 1;
+    min-width: 160px;
+  }
+
+  .nombre-nueva-grilla input {
+    padding: 0.55rem 0.75rem;
+    font-size: 0.9rem;
+  }
+
+  .btn {
+    padding: 0.6rem 1.1rem;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+
+  .btn-primary { background: var(--azul-claro); color: white; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-secondary { background: var(--gris); color: var(--texto); border: 1.5px solid var(--borde); }
+  .btn-secondary:hover { background: var(--borde); }
+  .btn-danger { background: #fee2e2; color: var(--rojo); border: 1.5px solid #fca5a5; }
+  .btn-danger:hover { background: #fca5a5; }
+  .btn-success { background: #dcfce7; color: var(--verde); border: 1.5px solid #86efac; }
+  .btn-success:hover { background: #86efac; }
+
+  /* Historial */
+  .historial-item {
+    border: 1.5px solid var(--borde);
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .historial-item.activa {
+    border-color: var(--azul-claro);
+    background: var(--azul-suave);
+  }
+
+  .historial-info { flex: 1; }
+  .historial-nombre { font-weight: 700; font-size: 0.95rem; }
+  .historial-fecha { font-size: 0.78rem; color: var(--texto-suave); margin-top: 2px; }
+  .historial-basicos { font-size: 0.78rem; color: var(--texto-suave); margin-top: 4px; font-variant-numeric: tabular-nums; }
+
+  .badge-activa {
+    background: var(--azul-claro);
+    color: white;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.15rem 0.5rem;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+
+  .historial-acciones { display: flex; gap: 0.5rem; flex-shrink: 0; }
+
+  .historial-vacio { padding: 2rem; text-align: center; color: var(--texto-suave); font-size: 0.9rem; }
+
+  footer {
+    background: #1a4731;
+    color: rgba(255,255,255,0.85);
+    padding: 1rem 2rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    margin-top: 1.5rem;
+  }
+
+  footer strong { color: white; }
+
+  .footer-icono {
+    font-size: 1.1rem;
+    flex-shrink: 0;
+    margin-top: 1px;
+    color: #fdba74;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 1.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1e293b;
+    color: white;
+    padding: 0.65rem 1.25rem;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 500;
+    z-index: 9999;
+    opacity: 0;
+    transition: opacity 0.2s;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .toast.visible { opacity: 1; }
+</style>
+</head>
+<body>
+
+<header>
+  <img src="data:image/png;base64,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" alt="Logo" style="height:56px;width:auto;flex-shrink:0;border-radius:4px;">
+  <div>
+    <div class="logo">Comisión Gremial Interna</div>
+    <div class="subtitulo-titulo">Rectorado y Consejo Superior · UBA</div>
+    <div class="subtitulo">Calculadora de Haberes — Escalafón CCT 366/06</div>
+  </div>
+  <div class="header-right">
+    <div class="badge-grilla" id="badgeGrilla">—</div>
+    <button class="btn-grilla-header" onclick="abrirModalGrilla()">⚙ Gestionar grilla</button>
+  </div>
+</header>
+
+<!-- MODAL GESTIÓN DE GRILLA -->
+<div class="modal-overlay" id="modalGrilla" onclick="cerrarModalAlClick(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Gestión de Grilla Salarial</h2>
+      <button class="modal-close" onclick="cerrarModal()">✕</button>
+    </div>
+    <div class="modal-tabs">
+      <div class="modal-tab activo" onclick="cambiarTab('editar')">Editar grilla activa</div>
+      <div class="modal-tab" onclick="cambiarTab('historial')">Historial</div>
+    </div>
+
+    <div class="modal-body">
+      <!-- TAB EDITAR -->
+      <div class="tab-panel activo" id="tab-editar">
+        <div class="grilla-section-title">Básicos por categoría</div>
+        <table class="grilla-tabla">
+          <thead><tr><th>Cat.</th><th>Cat. 1</th><th>Cat. 2</th><th>Cat. 3</th><th>Cat. 4</th><th>Cat. 5</th><th>Cat. 6</th><th>Cat. 7</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Básico</td>
+              <td><input type="number" id="m_b1" step="0.01"></td>
+              <td><input type="number" id="m_b2" step="0.01"></td>
+              <td><input type="number" id="m_b3" step="0.01"></td>
+              <td><input type="number" id="m_b4" step="0.01"></td>
+              <td><input type="number" id="m_b5" step="0.01"></td>
+              <td><input type="number" id="m_b6" step="0.01"></td>
+              <td><input type="number" id="m_b7" step="0.01"></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="grilla-section-title">Adicional Grado por categoría</div>
+        <table class="grilla-tabla">
+          <thead><tr><th>Cat.</th><th>Cat. 1</th><th>Cat. 2</th><th>Cat. 3</th><th>Cat. 4</th><th>Cat. 5</th><th>Cat. 6</th><th>Cat. 7</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Ad. Grado</td>
+              <td><input type="number" id="m_ag1" step="0.01"></td>
+              <td><input type="number" id="m_ag2" step="0.01"></td>
+              <td><input type="number" id="m_ag3" step="0.01"></td>
+              <td><input type="number" id="m_ag4" step="0.01"></td>
+              <td><input type="number" id="m_ag5" step="0.01"></td>
+              <td><input type="number" id="m_ag6" step="0.01"></td>
+              <td><input type="number" id="m_ag7" step="0.01"></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="grilla-section-title">Adicional Capacitación por categoría</div>
+        <table class="grilla-tabla">
+          <thead><tr><th>Cat.</th><th>Cat. 1</th><th>Cat. 2</th><th>Cat. 3</th><th>Cat. 4</th><th>Cat. 5</th><th>Cat. 6</th><th>Cat. 7</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Ad. Cap.</td>
+              <td><input type="number" id="m_ac1" step="0.01"></td>
+              <td><input type="number" id="m_ac2" step="0.01"></td>
+              <td><input type="number" id="m_ac3" step="0.01"></td>
+              <td><input type="number" id="m_ac4" step="0.01"></td>
+              <td><input type="number" id="m_ac5" step="0.01"></td>
+              <td><input type="number" id="m_ac6" step="0.01"></td>
+              <td><input type="number" id="m_ac7" step="0.01"></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="grilla-section-title">Garantía Salarial por categoría</div>
+        <table class="grilla-tabla">
+          <thead><tr><th>Cat.</th><th>Cat. 1</th><th>Cat. 2</th><th>Cat. 3</th><th>Cat. 4</th><th>Cat. 5</th><th>Cat. 6</th><th>Cat. 7</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Garantía</td>
+              <td><input type="number" id="m_gs1" step="0.01"></td>
+              <td><input type="number" id="m_gs2" step="0.01"></td>
+              <td><input type="number" id="m_gs3" step="0.01"></td>
+              <td><input type="number" id="m_gs4" step="0.01"></td>
+              <td><input type="number" id="m_gs5" step="0.01"></td>
+              <td><input type="number" id="m_gs6" step="0.01"></td>
+              <td><input type="number" id="m_gs7" step="0.01"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- TAB HISTORIAL -->
+      <div class="tab-panel" id="tab-historial">
+        <div id="historialLista"></div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <div class="nombre-nueva-grilla">
+        <input type="text" id="nuevaGrillaNombre" placeholder="Nombre de la nueva grilla (ej: Julio 2026)">
+      </div>
+      <button class="btn btn-primary" onclick="guardarNuevaGrilla()">Guardar como nueva grilla</button>
+      <button class="btn btn-secondary" onclick="actualizarGrillaActual()">Actualizar actual</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<footer>
+  <span class="footer-icono">⚠</span>
+  <span>Esta aplicación entrega un <strong>cálculo salarial estimativo</strong>. Cada caso es particular, por lo que los resultados pueden variar según situaciones individuales no contempladas en el formulario. Ante cualquier duda, no dudes en consultar a la <strong>Comisión Gremial Interna</strong> o directamente al <strong>Área de Liquidaciones</strong> correspondiente.</span>
+</footer>
+
+<div class="contenedor">
+
+  <!-- PANEL IZQUIERDO: INPUTS -->
+  <div>
+    <div class="card">
+      <div class="card-titulo">Datos del agente</div>
+      <div class="card-body">
+
+        <div class="seccion-titulo">Cargo</div>
+
+        <div class="campo">
+          <label>Categoría</label>
+          <div class="radio-grupo" style="display:grid;grid-template-columns:repeat(7,1fr);gap:0.4rem;">
+            <div class="radio-btn"><input type="radio" name="cat" id="c1" value="1"><label for="c1">1</label></div>
+            <div class="radio-btn"><input type="radio" name="cat" id="c2" value="2"><label for="c2">2</label></div>
+            <div class="radio-btn"><input type="radio" name="cat" id="c3" value="3"><label for="c3">3</label></div>
+            <div class="radio-btn"><input type="radio" name="cat" id="c4" value="4"><label for="c4">4</label></div>
+            <div class="radio-btn"><input type="radio" name="cat" id="c5" value="5" checked><label for="c5">5</label></div>
+            <div class="radio-btn"><input type="radio" name="cat" id="c6" value="6"><label for="c6">6</label></div>
+            <div class="radio-btn"><input type="radio" name="cat" id="c7" value="7"><label for="c7">7</label></div>
+          </div>
+          <div class="tooltip-info">Cat. 1 = mayor jerarquía — Cat. 7 = menor jerarquía</div>
+        </div>
+
+        <div class="campo">
+          <label>Antigüedad (años)</label>
+          <input type="number" id="antiguedad" min="0" max="40" value="0" step="1">
+          <div class="tooltip-info">2% del básico por año (máx. 100%)</div>
+        </div>
+
+        <div class="campo">
+          <label>Permanencia en la categoría (años)</label>
+          <div class="radio-grupo">
+            <div class="radio-btn"><input type="radio" name="perm" id="p0" value="0" checked><label for="p0">Menos de 2</label></div>
+            <div class="radio-btn"><input type="radio" name="perm" id="p2" value="2"><label for="p2">2 años</label></div>
+            <div class="radio-btn"><input type="radio" name="perm" id="p4" value="4"><label for="p4">4 años</label></div>
+            <div class="radio-btn"><input type="radio" name="perm" id="p6" value="6"><label for="p6">6 años</label></div>
+            <div class="radio-btn"><input type="radio" name="perm" id="p8" value="8"><label for="p8">8+ años</label></div>
+          </div>
+        </div>
+
+        <div class="seccion-titulo">Título</div>
+
+        <div class="campo">
+          <label>Título máximo acreditado</label>
+          <div class="radio-grupo">
+            <div class="radio-btn"><input type="radio" name="titulo" id="tsin" value="ninguno"><label for="tsin">Sin título</label></div>
+            <div class="radio-btn"><input type="radio" name="titulo" id="tsec" value="secundario"><label for="tsec">Secundario</label></div>
+            <div class="radio-btn"><input type="radio" name="titulo" id="tter" value="terciario"><label for="tter">Terciario</label></div>
+            <div class="radio-btn"><input type="radio" name="titulo" id="ttagu" value="tagu" checked><label for="ttagu">TAGU</label></div>
+            <div class="radio-btn"><input type="radio" name="titulo" id="tuni" value="universitario"><label for="tuni">Universitario</label></div>
+            <div class="radio-btn"><input type="radio" name="titulo" id="tpos" value="posgrado"><label for="tpos">Posgrado</label></div>
+          </div>
+          <div class="tooltip-info">TAGU = Tecnicatura de Gestión Universitaria</div>
+        </div>
+
+        <div class="seccion-titulo">Adicionales</div>
+
+        <div class="check-item">
+          <input type="checkbox" id="asistencial">
+          <span onclick="document.getElementById('asistencial').click()">Plus Asistencial (art. 60 — 12% del básico)</span>
+        </div>
+
+        <div class="seccion-titulo">Descuentos</div>
+
+        <div class="check-item">
+          <input type="checkbox" id="jubilacion" checked>
+          <span onclick="document.getElementById('jubilacion').click()">Jubilación (203 — AP Jubil. Nod/Aut)</span>
+        </div>
+        <div class="check-item">
+          <input type="checkbox" id="dosuba" checked>
+          <span onclick="document.getElementById('dosuba').click()">DOSUBA (210 — Obra Social)</span>
+        </div>
+        <div class="check-item">
+          <input type="checkbox" id="prest_alto" checked>
+          <span onclick="document.getElementById('prest_alto').click()">Prestaciones de Alto Costo (214)</span>
+        </div>
+        <div class="check-item">
+          <input type="checkbox" id="apuba" checked>
+          <span onclick="document.getElementById('apuba').click()">APUBA (225 — Afiliación sindical)</span>
+        </div>
+        <div class="check-item">
+          <input type="checkbox" id="seg_vida" checked>
+          <span onclick="document.getElementById('seg_vida').click()">Seguro de Vida Obligatorio (234)</span>
+        </div>
+        <div class="check-item">
+          <input type="checkbox" id="ley19032" checked>
+          <span onclick="document.getElementById('ley19032').click()">Desc. Ley 19.032 (247 — INSSJP/PAMI)</span>
+        </div>
+
+        <!-- Config avanzada (porcentajes) -->
+        <div class="config-toggle" onclick="toggleConfig()">
+          <span id="configArrow">▶</span> Configurar porcentajes y montos fijos
+        </div>
+        <div class="config-panel" id="configPanel">
+          <div style="font-size:0.78rem;color:var(--texto-suave);margin-bottom:0.75rem;">
+            Porcentajes y montos fijos. Para cambiar los básicos usá <strong>⚙ Gestionar grilla</strong>.
+          </div>
+          <div class="config-grid">
+            <div class="config-campo campo"><label>% Antigüedad por año</label><input type="number" id="cfg_antiguedad_pct" value="2" step="0.01" min="0"></div>
+            <div class="config-campo campo"><label>% Asistencial del básico</label><input type="number" id="cfg_asistencial_pct" value="12" step="0.01" min="0"></div>
+            <div class="config-campo campo"><label>% Jubilación (203)</label><input type="number" id="cfg_jub_pct" value="11" step="0.01" min="0"></div>
+            <div class="config-campo campo"><label>% DOSUBA (210)</label><input type="number" id="cfg_dosuba_pct" value="3" step="0.01" min="0"></div>
+            <div class="config-campo campo"><label>Monto Prest. Alto Costo (214)</label><input type="number" id="cfg_prest_monto" value="13093.55" step="0.01" min="0"></div>
+            <div class="config-campo campo"><label>% APUBA (225)</label><input type="number" id="cfg_apuba_pct" value="2.5" step="0.01" min="0"></div>
+            <div class="config-campo campo"><label>Monto Seg. Vida (234)</label><input type="number" id="cfg_segvida_monto" value="3.80" step="0.01" min="0"></div>
+            <div class="config-campo campo"><label>% Ley 19.032 (247)</label><input type="number" id="cfg_ley19032_pct" value="3" step="0.01" min="0"></div>
+            <div class="config-campo campo"><label>Beca No Docente (173)</label><input type="number" id="cfg_beca" value="90" step="0.01" min="0"></div>
+            <div class="config-campo campo"><label>Ayuda Social Personal (174)</label><input type="number" id="cfg_ayuda" value="100" step="0.01" min="0"></div>
+            <div class="config-campo campo" style="grid-column:1/-1"><label>Esp. Rem. No Bonif. (125)</label><input type="number" id="cfg_rem_nobon" value="20000" step="0.01" min="0"></div>
+          </div>
+          <div style="margin-top:1rem;font-size:0.8rem;font-weight:700;color:var(--texto-suave);">% Título del básico</div>
+          <div class="config-grid" style="margin-top:0.5rem;">
+            <div class="config-campo campo"><label>Secundario (monto fijo)</label><input type="number" id="tit_sec" value="29327.41" step="0.01"></div>
+            <div class="config-campo campo"><label>Terciario/Pregrado (%)</label><input type="number" id="tit_ter_pct" value="10" step="0.01"></div>
+            <div class="config-campo campo"><label>TAGU (%)</label><input type="number" id="tit_tagu_pct" value="20" step="0.01"></div>
+            <div class="config-campo campo"><label>Universitario (%)</label><input type="number" id="tit_uni_pct" value="25" step="0.01"></div>
+            <div class="config-campo campo"><label>Posgrado (%)</label><input type="number" id="tit_pos_pct" value="30" step="0.01"></div>
+          </div>
+          <div style="margin-top:1rem;font-size:0.8rem;font-weight:700;color:var(--texto-suave);">% Permanencia en categoría</div>
+          <div class="config-grid" style="margin-top:0.5rem;">
+            <div class="config-campo campo"><label>2 años (%)</label><input type="number" id="perm_2" value="10" step="0.01"></div>
+            <div class="config-campo campo"><label>4 años (%)</label><input type="number" id="perm_4" value="25" step="0.01"></div>
+            <div class="config-campo campo"><label>6 años (%)</label><input type="number" id="perm_6" value="45" step="0.01"></div>
+            <div class="config-campo campo"><label>8 años (%)</label><input type="number" id="perm_8" value="70" step="0.01"></div>
+            <div class="config-campo campo"><label>Cat. 1: base % del básico</label><input type="number" id="perm_cat1" value="37" step="0.01"></div>
+          </div>
+        </div>
+
+        <button class="btn-calcular" onclick="calcular()">Calcular Haberes</button>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL DERECHO: RESULTADO -->
+  <div class="resultado-panel">
+    <div class="card" id="resultadoCard">
+      <div class="card-titulo">Liquidación</div>
+      <div id="resultadoContenido">
+        <div class="resultado-vacio">
+          <div class="icono">🧮</div>
+          <div>Completá los datos y presioná<br><strong>Calcular Haberes</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ===== GRILLA DEFAULT (Junio 2026) =====
+const GRILLA_DEFAULT = {
+  id: 'junio2026',
+  nombre: 'Junio 2026',
+  fecha: '2026-06-01',
+  basicos:  [2513777.64, 2094818.09, 1742911.25, 1449635.33, 1206616.96, 1005500.58, 837926.01],
+  adGrado:  [150826.66,  146637.27,  139432.90,  159459.89,  168926.37,  231265.13,  226240.02],
+  adCap:    [75413.33,   83792.72,   87145.56,   86978.12,   84463.19,   80440.05,   83792.60],
+  garantia: [0, 0, 0, 70000, 100000, 150000, 220000]
+};
+
+// ===== ESTADO =====
+let grillas = [];
+let grillaActivaId = null;
+
+function getGrillaActiva() {
+  return grillas.find(g => g.id === grillaActivaId) || grillas[0];
+}
+
+// ===== PERSISTENCIA =====
+function guardarEnStorage() {
+  localStorage.setItem('nodocentes_grillas', JSON.stringify(grillas));
+  localStorage.setItem('nodocentes_grilla_activa', grillaActivaId);
+}
+
+function cargarDesdeStorage() {
+  try {
+    const raw = localStorage.getItem('nodocentes_grillas');
+    const rawActiva = localStorage.getItem('nodocentes_grilla_activa');
+    if (raw) {
+      grillas = JSON.parse(raw);
+      grillaActivaId = rawActiva || grillas[0]?.id;
+    } else {
+      grillas = [{ ...GRILLA_DEFAULT }];
+      grillaActivaId = GRILLA_DEFAULT.id;
+      guardarEnStorage();
+    }
+  } catch(e) {
+    grillas = [{ ...GRILLA_DEFAULT }];
+    grillaActivaId = GRILLA_DEFAULT.id;
+  }
+}
+
+// ===== UI: BADGE HEADER =====
+function actualizarBadge() {
+  const g = getGrillaActiva();
+  document.getElementById('badgeGrilla').textContent = g ? g.nombre : '—';
+}
+
+// ===== MODAL =====
+let tabActual = 'editar';
+
+function abrirModalGrilla() {
+  poblarFormularioModal();
+  renderizarHistorial();
+  document.getElementById('modalGrilla').classList.add('visible');
+}
+
+function cerrarModal() {
+  document.getElementById('modalGrilla').classList.remove('visible');
+}
+
+function cerrarModalAlClick(e) {
+  if (e.target === document.getElementById('modalGrilla')) cerrarModal();
+}
+
+function cambiarTab(tab) {
+  tabActual = tab;
+  document.querySelectorAll('.modal-tab').forEach((t, i) => {
+    t.classList.toggle('activo', (i === 0 && tab === 'editar') || (i === 1 && tab === 'historial'));
+  });
+  document.getElementById('tab-editar').classList.toggle('activo', tab === 'editar');
+  document.getElementById('tab-historial').classList.toggle('activo', tab === 'historial');
+  if (tab === 'historial') renderizarHistorial();
+}
+
+function poblarFormularioModal() {
+  const g = getGrillaActiva();
+  if (!g) return;
+  ['b','ag','ac','gs'].forEach((prefix, pi) => {
+    const arr = [g.basicos, g.adGrado, g.adCap, g.garantia][pi];
+    for (let i = 1; i <= 7; i++) {
+      const el = document.getElementById(`m_${prefix}${i}`);
+      if (el) el.value = arr[i-1];
+    }
+  });
+  document.getElementById('nuevaGrillaNombre').value = '';
+}
+
+function leerFormularioModal() {
+  const leer = (prefix) => Array.from({length: 7}, (_, i) =>
+    parseFloat(document.getElementById(`m_${prefix}${i+1}`).value) || 0
+  );
+  return {
+    basicos:  leer('b'),
+    adGrado:  leer('ag'),
+    adCap:    leer('ac'),
+    garantia: leer('gs')
+  };
+}
+
+function guardarNuevaGrilla() {
+  const nombre = document.getElementById('nuevaGrillaNombre').value.trim();
+  if (!nombre) { mostrarToast('Ingresá un nombre para la nueva grilla'); return; }
+  const datos = leerFormularioModal();
+  const id = 'grilla_' + Date.now();
+  const nueva = {
+    id,
+    nombre,
+    fecha: new Date().toISOString().split('T')[0],
+    ...datos
+  };
+  grillas.unshift(nueva);
+  grillaActivaId = id;
+  guardarEnStorage();
+  aplicarGrillaActiva();
+  actualizarBadge();
+  calcular();
+  mostrarToast(`Grilla "${nombre}" guardada y activada`);
+  cambiarTab('historial');
+  renderizarHistorial();
+  document.getElementById('nuevaGrillaNombre').value = '';
+}
+
+function actualizarGrillaActual() {
+  const g = getGrillaActiva();
+  if (!g) return;
+  const datos = leerFormularioModal();
+  Object.assign(g, datos);
+  guardarEnStorage();
+  aplicarGrillaActiva();
+  calcular();
+  mostrarToast(`Grilla "${g.nombre}" actualizada`);
+}
+
+function aplicarGrilla(id) {
+  grillaActivaId = id;
+  guardarEnStorage();
+  aplicarGrillaActiva();
+  actualizarBadge();
+  calcular();
+  cerrarModal();
+  mostrarToast(`Grilla "${getGrillaActiva().nombre}" activada`);
+}
+
+function aplicarGrillaActiva() {
+  const g = getGrillaActiva();
+  if (!g) return;
+  // Actualizar entradas ocultas de la calculadora
+  for (let i = 1; i <= 7; i++) {
+    const set = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+    set(`b${i}`,  g.basicos[i-1]);
+    set(`ag${i}`, g.adGrado[i-1]);
+    set(`ac${i}`, g.adCap[i-1]);
+    set(`gs${i}`, g.garantia[i-1]);
+  }
+  poblarFormularioModal();
+}
+
+function eliminarGrilla(id) {
+  if (grillas.length === 1) { mostrarToast('No podés eliminar la única grilla'); return; }
+  const g = grillas.find(x => x.id === id);
+  if (!confirm(`¿Eliminar la grilla "${g?.nombre}"?`)) return;
+  grillas = grillas.filter(x => x.id !== id);
+  if (grillaActivaId === id) {
+    grillaActivaId = grillas[0].id;
+    aplicarGrillaActiva();
+    actualizarBadge();
+    calcular();
+  }
+  guardarEnStorage();
+  renderizarHistorial();
+  mostrarToast('Grilla eliminada');
+}
+
+function renderizarHistorial() {
+  const lista = document.getElementById('historialLista');
+  if (!grillas.length) {
+    lista.innerHTML = '<div class="historial-vacio">No hay grillas guardadas</div>';
+    return;
+  }
+  lista.innerHTML = grillas.map(g => {
+    const esActiva = g.id === grillaActivaId;
+    const basicosFmt = g.basicos.map((b,i) =>
+      `C${i+1}: $${Math.round(b).toLocaleString('es-AR')}`
+    ).join(' · ');
+    return `<div class="historial-item ${esActiva ? 'activa' : ''}">
+      <div class="historial-info">
+        <div class="historial-nombre">${g.nombre} ${esActiva ? '<span class="badge-activa">activa</span>' : ''}</div>
+        <div class="historial-fecha">Guardada: ${g.fecha}</div>
+        <div class="historial-basicos">${basicosFmt}</div>
+      </div>
+      <div class="historial-acciones">
+        ${!esActiva ? `<button class="btn btn-success" style="padding:0.4rem 0.75rem;font-size:0.8rem" onclick="aplicarGrilla('${g.id}')">Activar</button>` : ''}
+        ${!esActiva ? `<button class="btn btn-danger" style="padding:0.4rem 0.75rem;font-size:0.8rem" onclick="eliminarGrilla('${g.id}')">Eliminar</button>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ===== TOAST =====
+let toastTimer;
+function mostrarToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('visible');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('visible'), 2500);
+}
+
+// ===== CAMPOS OCULTOS DE GRILLA (usados por calcular()) =====
+// Se crean en memoria como inputs ocultos
+function crearInputsOcultos() {
+  const div = document.createElement('div');
+  div.style.display = 'none';
+  const ids = [];
+  for (let i = 1; i <= 7; i++) {
+    ['b','ag','ac','gs'].forEach(p => ids.push(`${p}${i}`));
+  }
+  ids.forEach(id => {
+    const inp = document.createElement('input');
+    inp.type = 'number';
+    inp.id = id;
+    div.appendChild(inp);
+  });
+  document.body.appendChild(div);
+}
+
+// ===== CONFIG TOGGLE =====
+function toggleConfig() {
+  const panel = document.getElementById('configPanel');
+  const arrow = document.getElementById('configArrow');
+  panel.classList.toggle('visible');
+  arrow.textContent = panel.classList.contains('visible') ? '▼' : '▶';
+}
+
+// ===== CÁLCULO =====
+function v(id) { return parseFloat(document.getElementById(id)?.value) || 0; }
+
+function fmt(n) {
+  return '$ ' + n.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function fila(concepto, monto) {
+  const cls = monto >= 0 ? 'positivo' : 'negativo';
+  return `<div class="resultado-fila">
+    <span class="concepto">${concepto}</span>
+    <span class="monto ${cls}">${fmt(monto)}</span>
+  </div>`;
+}
+
+function calcular() {
+  const cat = parseInt(document.querySelector('input[name="cat"]:checked').value);
+  const ant = parseInt(document.getElementById('antiguedad').value) || 0;
+  const permAnios = parseInt(document.querySelector('input[name="perm"]:checked').value);
+  const titulo = document.querySelector('input[name="titulo"]:checked').value;
+  const esAsistencial = document.getElementById('asistencial').checked;
+
+  const basicos = [v('b1'),v('b2'),v('b3'),v('b4'),v('b5'),v('b6'),v('b7')];
+  const adGrado = [v('ag1'),v('ag2'),v('ag3'),v('ag4'),v('ag5'),v('ag6'),v('ag7')];
+  const adCap   = [v('ac1'),v('ac2'),v('ac3'),v('ac4'),v('ac5'),v('ac6'),v('ac7')];
+  const garantia= [v('gs1'),v('gs2'),v('gs3'),v('gs4'),v('gs5'),v('gs6'),v('gs7')];
+
+  const basico = basicos[cat - 1];
+  const basicoSuperior = cat > 1 ? basicos[cat - 2] : null;
+
+  const sueldoBasico = basico;
+  const antPct = Math.min(ant * v('cfg_antiguedad_pct'), 100) / 100;
+  const antiguedad = basico * antPct;
+  const adicCap = adCap[cat - 1];
+
+  let adicTitulo = 0;
+  if      (titulo === 'secundario')   adicTitulo = v('tit_sec');
+  else if (titulo === 'terciario')    adicTitulo = basico * v('tit_ter_pct') / 100;
+  else if (titulo === 'tagu')         adicTitulo = basico * v('tit_tagu_pct') / 100;
+  else if (titulo === 'universitario')adicTitulo = basico * v('tit_uni_pct') / 100;
+  else if (titulo === 'posgrado')     adicTitulo = basico * v('tit_pos_pct') / 100;
+
+  const adicGrado = adGrado[cat - 1];
+
+  const permPct = [0, v('perm_2'), 0, v('perm_4'), 0, v('perm_6'), 0, v('perm_8')];
+  const permPorc = permAnios > 0 ? permPct[permAnios] / 100 : 0;
+  let permanencia = 0;
+  if (permAnios >= 2) {
+    permanencia = cat === 1
+      ? basico * v('perm_cat1') / 100 * permPorc
+      : (basicoSuperior - basico) * permPorc;
+  }
+
+  const plusAsistencial = esAsistencial ? basico * v('cfg_asistencial_pct') / 100 : 0;
+  const becaNoDocente = v('cfg_beca');
+  const ayudaSocial = v('cfg_ayuda');
+  const garantiaSal = garantia[cat - 1];
+  const remNobon = v('cfg_rem_nobon');
+
+  const subtHaberes = sueldoBasico + antiguedad + adicCap + adicTitulo + adicGrado
+    + permanencia + plusAsistencial + becaNoDocente + ayudaSocial + garantiaSal + remNobon;
+
+  const baseDesc = sueldoBasico + antiguedad + adicCap + adicTitulo + adicGrado
+    + permanencia + plusAsistencial + remNobon;
+
+  const descJub      = document.getElementById('jubilacion').checked ? baseDesc * v('cfg_jub_pct') / 100 : 0;
+  const descDosuba   = document.getElementById('dosuba').checked     ? baseDesc * v('cfg_dosuba_pct') / 100 : 0;
+  const descPrestAlto= document.getElementById('prest_alto').checked ? v('cfg_prest_monto') : 0;
+  const descApuba    = document.getElementById('apuba').checked      ? baseDesc * v('cfg_apuba_pct') / 100 : 0;
+  const descSegVida  = document.getElementById('seg_vida').checked   ? v('cfg_segvida_monto') : 0;
+  const descLey19032 = document.getElementById('ley19032').checked   ? baseDesc * v('cfg_ley19032_pct') / 100 : 0;
+
+  const subtDescuentos = descJub + descDosuba + descPrestAlto + descApuba + descSegVida + descLey19032;
+  const total = subtHaberes - subtDescuentos;
+
+  let html = '<div class="resultado-seccion"><div class="resultado-header">HABERES</div>';
+  html += fila('101 — Sueldo Básico', sueldoBasico);
+  if (ant > 0) html += fila(`103 — Antigüedad (${ant} años × ${v('cfg_antiguedad_pct')}%)`, antiguedad);
+  if (adicCap > 0) html += fila('107 — Adicional Capacitación', adicCap);
+  if (adicTitulo > 0) {
+    const tl = {secundario:'Secundario', terciario:'Terciario/Pregrado', tagu:'TAGU', universitario:'Universitario', posgrado:'Posgrado'}[titulo];
+    html += fila(`110 — Título (${tl})`, adicTitulo);
+  }
+  if (adicGrado > 0) html += fila('113 — Adicional Grado', adicGrado);
+  if (permanencia > 0) html += fila(`Permanencia en categoría (${permAnios}+ años)`, permanencia);
+  if (plusAsistencial > 0) html += fila(`114 — Plus Asistencial (${v('cfg_asistencial_pct')}%)`, plusAsistencial);
+  if (becaNoDocente > 0) html += fila('173 — Beca No Docente', becaNoDocente);
+  if (ayudaSocial > 0) html += fila('174 — Ayuda Social Personal', ayudaSocial);
+  if (garantiaSal > 0) html += fila('176 — Garantía Salarial', garantiaSal);
+  if (remNobon > 0) html += fila('125 — Esp. Rem. No Bonificable', remNobon);
+  html += '</div>';
+  html += `<div class="resultado-subtotal"><span>Subtotal Haberes</span><span>${fmt(subtHaberes)}</span></div>`;
+
+  html += '<div class="resultado-seccion"><div class="resultado-header">RETENCIONES</div>';
+  if (descJub > 0)       html += fila(`203 — AP Jubil. Nod/Aut (${v('cfg_jub_pct')}%)`, -descJub);
+  if (descDosuba > 0)    html += fila(`210 — DOSUBA (${v('cfg_dosuba_pct')}%)`, -descDosuba);
+  if (descPrestAlto > 0) html += fila('214 — Prestaciones Alto Costo', -descPrestAlto);
+  if (descApuba > 0)     html += fila(`225 — APUBA (${v('cfg_apuba_pct')}%)`, -descApuba);
+  if (descSegVida > 0)   html += fila('234 — Seguro de Vida Obligatorio', -descSegVida);
+  if (descLey19032 > 0)  html += fila(`247 — Desc. Ley 19.032 (${v('cfg_ley19032_pct')}%)`, -descLey19032);
+  html += '</div>';
+  html += `<div class="resultado-subtotal"><span>Subtotal Retenciones</span><span style="color:var(--rojo)">${fmt(-subtDescuentos)}</span></div>`;
+  html += `<div class="resultado-total"><span class="label">SUELDO NETO</span><span class="monto">${fmt(total)}</span></div>`;
+
+  document.getElementById('resultadoContenido').innerHTML = html;
+}
+
+// ===== INIT =====
+window.addEventListener('load', () => {
+  crearInputsOcultos();
+  cargarDesdeStorage();
+  aplicarGrillaActiva();
+  actualizarBadge();
+  calcular();
+
+  document.querySelectorAll('input:not([id^="m_"]):not([id^="b"]):not([id^="ag"]):not([id^="ac"]):not([id^="gs"]), select').forEach(el => {
+    el.addEventListener('change', calcular);
+    el.addEventListener('input', calcular);
+  });
+});
+</script>
+
+</body>
+</html>
